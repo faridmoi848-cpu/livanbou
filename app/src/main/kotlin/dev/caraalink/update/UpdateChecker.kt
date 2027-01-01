@@ -38,26 +38,14 @@ object UpdateChecker {
 
     private fun logger(context: Context) = DiagnosticLogger(context, "update-checker")
 
-    /** Called from MainActivity.onCreate() -- silent unless something newer actually exists. */
+    /** Disabled in the livanbou build so it never pulls updates from upstream AA Bridge. */
     fun checkIfDue(context: Context) {
-        if (!AppSettings.updateAutoCheck(context)) return
-        checkNow(context, manual = false)
+        return
     }
 
-    /** [manual] controls whether a "you're up to date" / error Toast shows; a found update always prompts. */
+    /** [manual] controls whether a message Toast shows. */
     fun checkNow(context: Context, manual: Boolean) {
-        Thread({
-            val result = runCatching { checkLatestRelease() }
-            val outcome = result.getOrNull()
-            logger(context).log("update check: ${result.exceptionOrNull() ?: outcome ?: "up to date"}")
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                when {
-                    result.isFailure -> if (manual) toast(context, "Update check failed: ${result.exceptionOrNull()?.message}")
-                    outcome != null -> promptUpdate(context, outcome)
-                    manual -> toast(context, "Already on the latest release")
-                }
-            }
-        }, "UpdateChecker").start()
+        if (manual) toast(context, "Updates are disabled for livanbou (does not pull AA Bridge releases)")
     }
 
     /**
@@ -159,7 +147,7 @@ object UpdateChecker {
         dest.delete()
         val request = DownloadManager.Request(Uri.parse(apkUrl))
             .setTitle(title)
-            .setDescription("Downloading AA Bridge update")
+            .setDescription("Downloading livanbou update")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationUri(Uri.fromFile(dest))
         val manager = context.getSystemService(DownloadManager::class.java)
